@@ -1,0 +1,875 @@
+index.html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#101827">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SOP_CALC</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 15px;
+  background: #101827;
+  color: white;
+  font-family: Arial, sans-serif;
+}
+
+header {
+  text-align: center;
+  padding: 15px;
+}
+
+header h1 {
+  color: #38bdf8;
+  font-size: 30px;
+}
+
+header p {
+  color: #aab6c5;
+}
+
+nav {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+  margin-bottom: 15px;
+}
+
+button {
+  border: 0;
+  padding: 13px 8px;
+  border-radius: 9px;
+  background: #26364c;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+nav button {
+  flex: 1;
+  min-width: 70px;
+}
+
+button:active {
+  background: #0284c7;
+}
+
+.active {
+  background: #0284c7;
+}
+
+.panel {
+  background: #1b293c;
+  padding: 15px;
+  border-radius: 14px;
+  margin-bottom: 15px;
+}
+
+.hidden {
+  display: none;
+}
+
+h2 {
+  color: #38bdf8;
+}
+
+#display {
+  width: 100%;
+  padding: 18px 10px;
+  background: #0b1422;
+  border: 1px solid #34445c;
+  color: #38bdf8;
+  border-radius: 10px;
+  font-size: 25px;
+  text-align: right;
+  margin-bottom: 12px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.keys button {
+  min-height: 49px;
+}
+
+.operator {
+  background: #334b69;
+}
+
+.equal {
+  background: #0284c7;
+}
+
+.clear {
+  background: #b83245;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  margin: 6px 0;
+  border: 1px solid #42536a;
+  border-radius: 8px;
+  background: #0b1422;
+  color: white;
+  font-size: 16px;
+}
+
+.action {
+  background: #0284c7;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.result {
+  background: #0b1422;
+  color: #4ade80;
+  padding: 13px;
+  border-radius: 8px;
+  margin-top: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+small {
+  color: #aab6c5;
+}
+
+#history {
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+footer {
+  text-align: center;
+  color: #8292a8;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>SOP_CALC</h1>
+  <p>Advanced Scientific Calculator</p>
+  <small>Mathematics made easier</small>
+</header>
+
+<nav>
+  <button class="active"
+    onclick="showPage('scientific',this)">
+    Scientific
+  </button>
+
+  <button onclick="showPage('matrix',this)">
+    Matrix
+  </button>
+
+  <button onclick="showPage('equations',this)">
+    Equations
+  </button>
+
+  <button onclick="showPage('historyPage',this)">
+    History
+  </button>
+</nav>
+
+<!-- SCIENTIFIC CALCULATOR -->
+
+<section id="scientific" class="panel">
+
+<h2>Scientific Calculator</h2>
+
+<select id="angleMode">
+  <option value="DEG">Degrees (DEG)</option>
+  <option value="RAD">Radians (RAD)</option>
+</select>
+
+<input id="display"
+  placeholder="Enter calculation"
+  onkeydown="if(event.key==='Enter') calculate()">
+
+<div class="keys">
+
+<button onclick="insert('sin(')">sin</button>
+<button onclick="insert('cos(')">cos</button>
+<button onclick="insert('tan(')">tan</button>
+<button onclick="insert('sqrt(')">√</button>
+
+<button onclick="insert('asin(')">sin⁻¹</button>
+<button onclick="insert('acos(')">cos⁻¹</button>
+<button onclick="insert('atan(')">tan⁻¹</button>
+<button onclick="insert('^')">xʸ</button>
+
+<button onclick="insert('log(')">log</button>
+<button onclick="insert('ln(')">ln</button>
+<button onclick="insert('abs(')">|x|</button>
+<button onclick="insert('!')">x!</button>
+
+<button onclick="insert('(')">(</button>
+<button onclick="insert(')')">)</button>
+<button onclick="insert('pi')">π</button>
+<button onclick="insert('e')">e</button>
+
+<button onclick="insert('7')">7</button>
+<button onclick="insert('8')">8</button>
+<button onclick="insert('9')">9</button>
+<button class="operator" onclick="insert('/')">÷</button>
+
+<button onclick="insert('4')">4</button>
+<button onclick="insert('5')">5</button>
+<button onclick="insert('6')">6</button>
+<button class="operator" onclick="insert('*')">×</button>
+
+<button onclick="insert('1')">1</button>
+<button onclick="insert('2')">2</button>
+<button onclick="insert('3')">3</button>
+<button class="operator" onclick="insert('-')">−</button>
+
+<button onclick="insert('0')">0</button>
+<button onclick="insert('.')">.</button>
+<button class="operator" onclick="insert('+')">+</button>
+<button onclick="insert('%')">%</button>
+
+<button class="clear" onclick="clearDisplay()">AC</button>
+<button onclick="backspace()">DEL</button>
+<button onclick="insert('^2')">x²</button>
+<button onclick="insert('^3')">x³</button>
+
+<button onclick="insert('exp(')">exp</button>
+<button onclick="insert('floor(')">floor</button>
+<button onclick="insert('ceil(')">ceil</button>
+<button onclick="insert('1/')">1/x</button>
+
+<button class="equal"
+  style="grid-column:span 4"
+  onclick="calculate()">= CALCULATE</button>
+
+</div>
+
+<div id="answer" class="result">
+Answer appears here
+</div>
+
+</section>
+
+<!-- MATRIX CALCULATOR -->
+
+<section id="matrix" class="panel hidden">
+
+<h2>Matrix Calculator</h2>
+
+<small>
+Enter matrix values separated by commas.
+Put each row on a new line.
+Maximum matrix size: 3 × 3.
+</small>
+
+<label>Matrix A</label>
+
+<textarea id="matrixA" rows="3"
+placeholder="1,2
+3,4"></textarea>
+
+<label>Matrix B</label>
+
+<textarea id="matrixB" rows="3"
+placeholder="5,6
+7,8"></textarea>
+
+<select id="matrixOperation">
+  <option value="add">A + B (Addition)</option>
+  <option value="subtract">A - B (Subtraction)</option>
+  <option value="multiply">A × B (Multiplication)</option>
+  <option value="detA">Determinant of A</option>
+  <option value="inverseA">Inverse of A</option>
+  <option value="transposeA">Transpose of A</option>
+</select>
+
+<button class="action" onclick="matrixCalculate()">
+Calculate Matrix
+</button>
+
+<div id="matrixResult" class="result">
+Matrix result appears here
+</div>
+
+</section>
+
+<!-- SIMULTANEOUS EQUATIONS -->
+
+<section id="equations" class="panel hidden">
+
+<h2>Simultaneous Equations Solver</h2>
+
+<small>
+Enter coefficients followed by the constant.
+Example: 2,1,5 means 2x + y = 5.
+</small>
+
+<select id="variables" onchange="equationInputs()">
+  <option value="2">2 Unknowns (x and y)</option>
+  <option value="3">3 Unknowns (x, y and z)</option>
+</select>
+
+<div id="equationFields"></div>
+
+<button class="action" onclick="solveEquations()">
+Solve Equations
+</button>
+
+<div id="equationResult" class="result">
+Solutions appear here
+</div>
+
+</section>
+
+<!-- HISTORY -->
+
+<section id="historyPage" class="panel hidden">
+
+<h2>Calculation History</h2>
+
+<div id="history">
+No calculations yet.
+</div>
+
+<button class="action" onclick="clearHistory()">
+Clear History
+</button>
+
+</section>
+
+<footer>
+SOP_CALC © 2026
+<br>
+Advanced Mathematics Calculator
+</footer>
+
+<script>
+
+// NAVIGATION
+
+function showPage(id, button) {
+
+  document.querySelectorAll('section')
+    .forEach(s => s.classList.add('hidden'));
+
+  document.getElementById(id)
+    .classList.remove('hidden');
+
+  document.querySelectorAll('nav button')
+    .forEach(b => b.classList.remove('active'));
+
+  button.classList.add('active');
+}
+
+
+// SCIENTIFIC CALCULATOR
+
+const display = document.getElementById('display');
+
+let history = [];
+
+function insert(value) {
+  display.value += value;
+  display.focus();
+}
+
+function clearDisplay() {
+  display.value = '';
+
+  document.getElementById('answer').textContent =
+    'Answer appears here';
+}
+
+function backspace() {
+  display.value = display.value.slice(0,-1);
+}
+
+function factorial(n) {
+
+  if (!Number.isInteger(n) || n < 0 || n > 170)
+    throw Error('Factorial requires an integer from 0 to 170');
+
+  let result = 1;
+
+  for (let i=2; i<=n; i++) {
+    result *= i;
+  }
+
+  return result;
+}
+
+function calculate() {
+
+  try {
+
+    let expression = display.value.trim();
+
+    if (!expression) return;
+
+    if (!/^[0-9+\-*/().%^!,\sA-Za-z]+$/.test(expression))
+      throw Error('Invalid characters');
+
+    // Factorial
+
+    expression = expression.replace(
+      /(\d+(?:\.\d+)?|\([^()]*\))!/g,
+      'factorial($1)'
+    );
+
+    // Powers
+
+    expression = expression.replace(/\^/g,'**');
+
+    const radians =
+      document.getElementById('angleMode').value === 'RAD';
+
+    const sin = x => Math.sin(
+      radians ? x : x*Math.PI/180
+    );
+
+    const cos = x => Math.cos(
+      radians ? x : x*Math.PI/180
+    );
+
+    const tan = x => Math.tan(
+      radians ? x : x*Math.PI/180
+    );
+
+    const asin = x => {
+      const v = Math.asin(x);
+      return radians ? v : v*180/Math.PI;
+    };
+
+    const acos = x => {
+      const v = Math.acos(x);
+      return radians ? v : v*180/Math.PI;
+    };
+
+    const atan = x => {
+      const v = Math.atan(x);
+      return radians ? v : v*180/Math.PI;
+    };
+
+    const log = x => Math.log10(x);
+    const ln = x => Math.log(x);
+    const sqrt = x => Math.sqrt(x);
+    const abs = x => Math.abs(x);
+    const exp = x => Math.exp(x);
+    const floor = x => Math.floor(x);
+    const ceil = x => Math.ceil(x);
+
+    const pi = Math.PI;
+    const e = Math.E;
+
+    const allowed = {
+      sin,cos,tan,asin,acos,atan,
+      log,ln,sqrt,abs,exp,floor,ceil,
+      pi,e,factorial
+    };
+
+    const names = Object.keys(allowed);
+    const values = Object.values(allowed);
+
+    // Evaluate expression using only supplied math functions.
+    const result = Function(
+      ...names,
+      '"use strict"; return (' + expression + ');'
+    )(...values);
+
+    if (typeof result !== 'number' ||
+        !Number.isFinite(result)) {
+      throw Error('Math error or undefined result');
+    }
+
+    const formatted = Number(result.toPrecision(12));
+
+    document.getElementById('answer').textContent =
+      'Answer: ' + formatted;
+
+    history.unshift(expression + ' = ' + formatted);
+
+    updateHistory();
+
+  } catch(error) {
+
+    document.getElementById('answer').textContent =
+      'Error: ' + error.message;
+
+  }
+}
+
+
+// CALCULATION HISTORY
+
+function escapeHTML(text) {
+
+  return text.replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+
+}
+
+function updateHistory() {
+
+  document.getElementById('history').innerHTML =
+    history.length
+    ? history.map((item,i) =>
+        `<div>${i+1}. ${escapeHTML(item)}</div>`
+      ).join('')
+    : 'No calculations yet.';
+
+}
+
+function clearHistory() {
+
+  history = [];
+  updateHistory();
+
+}
+
+
+// MATRIX INPUT
+
+function readMatrix(id) {
+
+  const text = document.getElementById(id).value.trim();
+
+  if (!text) throw Error('Enter Matrix ' + id.slice(-1));
+
+  const rows = text.split('\n').map(row =>
+    row.split(',').map(x => Number(x.trim()))
+  );
+
+  if (rows.length > 3 || rows[0].length > 3)
+    throw Error('Maximum matrix size is 3 × 3');
+
+  if (rows.some(r =>
+    r.length !== rows[0].length ||
+    r.some(n => !Number.isFinite(n))
+  )) {
+    throw Error('Invalid matrix values or row sizes');
+  }
+
+  return rows;
+
+}
+
+
+// MATRIX DETERMINANT
+
+function determinant(m) {
+
+  const n = m.length;
+
+  if (n !== m[0].length || n < 1 || n > 3)
+    throw Error('Use a square matrix from 1 × 1 to 3 × 3');
+
+  if (n === 1)
+    return m[0][0];
+
+  if (n === 2) {
+    return m[0][0]*m[1][1] -
+           m[0][1]*m[1][0];
+  }
+
+  return (
+    m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])
+    - m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])
+    + m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0])
+  );
+
+}
+
+
+// MATRIX INVERSE
+
+function inverse(m) {
+
+  const d = determinant(m);
+
+  if (Math.abs(d) < 1e-12)
+    throw Error('Matrix has no inverse');
+
+  const n = m.length;
+
+  if (n === 1)
+    return [[1/d]];
+
+  if (n === 2) {
+
+    return [
+      [m[1][1]/d, -m[0][1]/d],
+      [-m[1][0]/d, m[0][0]/d]
+    ];
+
+  }
+
+  const cofactors = m.map((row,i) =>
+    row.map((v,j) => {
+
+      const minor = m.filter((_,r) => r !== i)
+        .map(r => r.filter((_,c) => c !== j));
+
+      return ((i+j)%2 ? -1 : 1) * determinant(minor);
+
+    })
+  );
+
+  // Transpose cofactor matrix and divide by determinant
+
+  return cofactors[0].map((_,j) =>
+    cofactors.map(row => row[j]/d)
+  );
+
+}
+
+
+// MATRIX CALCULATOR
+
+function matrixCalculate() {
+
+  try {
+
+    const a = readMatrix('matrixA');
+
+    const op =
+      document.getElementById('matrixOperation').value;
+
+    // Matrix B is only needed for these operations
+
+    const b = ['add','subtract','multiply'].includes(op)
+      ? readMatrix('matrixB')
+      : null;
+
+    let result;
+
+    if (op === 'detA') {
+
+      result = determinant(a);
+
+    }
+
+    else if (op === 'inverseA') {
+
+      result = inverse(a);
+
+    }
+
+    else if (op === 'transposeA') {
+
+      result = a[0].map((_,j) =>
+        a.map(r => r[j])
+      );
+
+    }
+
+    else {
+
+      if (op === 'multiply') {
+
+        if (a[0].length !== b.length)
+          throw Error('Incompatible matrix dimensions');
+
+        result = a.map(row =>
+          b[0].map((_,j) =>
+            row.reduce((sum,v,k) =>
+              sum + v*b[k][j],0
+            )
+          )
+        );
+
+      }
+
+      else {
+
+        if (a.length !== b.length ||
+            a[0].length !== b[0].length)
+          throw Error('Matrices must have equal dimensions');
+
+        result = a.map((row,i) =>
+          row.map((v,j) =>
+            op === 'add'
+              ? v+b[i][j]
+              : v-b[i][j]
+          )
+        );
+
+      }
+
+    }
+
+    const output = Array.isArray(result)
+      ? result.map(r =>
+          Array.isArray(r)
+            ? r.map(v => Number(v.toFixed(6))).join('   ')
+            : r
+        ).join('\n')
+      : result;
+
+    document.getElementById('matrixResult').textContent =
+      'Result:\n' + output;
+
+  }
+
+  catch(error) {
+
+    document.getElementById('matrixResult').textContent =
+      'Error: ' + error.message;
+
+  }
+
+}
+
+
+// SIMULTANEOUS EQUATIONS
+
+function equationInputs() {
+
+  const n = Number(
+    document.getElementById('variables').value
+  );
+
+  const names = ['x','y','z'];
+
+  document.getElementById('equationFields').innerHTML =
+    Array.from({length:n},(_,i) => `
+
+      <label>Equation ${i+1}</label>
+
+      <input id="eq${i}"
+        placeholder="Enter ${n+1} coefficients separated by commas">
+
+    `).join('');
+
+}
+
+
+// EQUATION SOLVER
+
+function solveEquations() {
+
+  try {
+
+    const n = Number(
+      document.getElementById('variables').value
+    );
+
+    let m = Array.from({length:n},(_,i) =>
+      document.getElementById('eq'+i).value
+        .split(',')
+        .map(x => Number(x.trim()))
+    );
+
+    if (m.some(row =>
+      row.length !== n+1 ||
+      row.some(x => !Number.isFinite(x))
+    )) {
+      throw Error(
+        'Enter exactly ' + (n+1) +
+        ' valid numbers in every equation'
+      );
+    }
+
+    // Gaussian elimination
+
+    for (let i=0; i<n; i++) {
+
+      let pivot = i;
+
+      for (let r=i+1; r<n; r++) {
+
+        if (Math.abs(m[r][i]) >
+            Math.abs(m[pivot][i])) {
+          pivot = r;
+        }
+
+      }
+
+      [m[i],m[pivot]] = [m[pivot],m[i]];
+
+      if (Math.abs(m[i][i]) < 1e-12)
+        throw Error('No unique solution exists');
+
+      for (let r=i+1; r<n; r++) {
+
+        const factor = m[r][i]/m[i][i];
+
+        for (let c=i; c<=n; c++) {
+          m[r][c] -= factor*m[i][c];
+        }
+
+      }
+
+    }
+
+    // Back substitution
+
+    let solution = Array(n).fill(0);
+
+    for (let i=n-1; i>=0; i--) {
+
+      let sum = m[i][n];
+
+      for (let j=i+1; j<n; j++) {
+        sum -= m[i][j]*solution[j];
+      }
+
+      solution[i] = sum/m[i][i];
+
+    }
+
+    const names = ['x','y','z'];
+
+    document.getElementById('equationResult').textContent =
+      'Solutions:\n' +
+      solution.map((v,i) =>
+        names[i] + ' = ' + Number(v.toFixed(10))
+      ).join('\n');
+
+  }
+
+  catch(error) {
+
+    document.getElementById('equationResult').textContent =
+      'Error: ' + error.message;
+
+  }
+
+}
+
+
+// STARTUP
+
+equationInputs();
+updateHistory();
+
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error(error));
+  });
+}
+</script>
+</body>
+</html
